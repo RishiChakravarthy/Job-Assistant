@@ -56,3 +56,36 @@ Job description:
         st.write(response.choices[0].message.content)
     else:
         st.warning("Please upload a resume and paste a job description.")
+
+st.header("Mock Interview")
+
+def ask_ai(prompt):
+    response = client.chat.completions.create(
+        model="openai/gpt-oss-120b",
+        messages=[{"role": "user", "content": prompt}],
+    )
+    return response.choices[0].message.content
+
+if st.button("Ask me a question"):
+    if resume and job:
+        resume_text = "".join(p.extract_text() or "" for p in PdfReader(resume).pages)
+        asked = st.session_state.setdefault("asked", [])
+        question = ask_ai(
+            f"Ask one short interview question for a fresher.\n"
+            f"Resume: {resume_text}\nJob: {job}\n"
+            f"Do not repeat these: {asked}\nReturn only the question."
+        )
+        asked.append(question)
+        st.session_state.question = question
+    else:
+        st.warning("Please upload a resume and paste a job description.")
+
+if "question" in st.session_state:
+    st.write(st.session_state.question)
+    answer = st.text_area("Your answer")
+    if st.button("Check my answer") and answer:
+        st.write(ask_ai(
+            f"Question: {st.session_state.question}\nAnswer: {answer}\n"
+            "Give a score out of 10, what was good, what to improve, "
+            "and a short sample answer in simple English."
+        ))
