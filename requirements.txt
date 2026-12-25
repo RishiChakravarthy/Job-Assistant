@@ -3,3 +3,6 @@ pypdf
 groq
 python-dotenv
 chromadb
+fastapi
+uvicorn
+python-multipart
